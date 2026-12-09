@@ -21,16 +21,19 @@ Progress:
 - [ ] **Step 1: Run Automated Checks**
   - Run `scripts/check-staging.sh`. If it fails with an error (not a skipped check), STOP and inform the user of the error output.
   - If a check was skipped, continue using the staged file list output and perform a more thorough manual secret inspection in Step 3.
-- [ ] **Step 2: Review File Paths**
-  - Inspect the status-prefixed staged file list from Step 1 and flag suspicious files for non-deletion entries (ignore staged deletions `D`):
-    - Environment and credential files: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`
-    - Logs and OS artifacts: `*.log`, `.DS_Store`
-    - Dependencies and build outputs: `node_modules/`, `dist/`
-    - IDE settings: `.idea/`, `.vscode/`
-    - Temporary files and large binaries
-  - If found, ask the user to verify. If they choose to unstage, run `git restore --staged <file>` and restart from Step 1.
+- [ ] **Step 2: Review Staged Files & Prevent Future Leaks**
+  - Run `git diff --cached --stat` alongside the status-prefixed file list from Step 1 to inspect paths, sizes, and binary markers.
+  - For non-deletion entries (ignore staged deletions `D`), flag files that generally should not be tracked in Git—focusing on preventing sensitive data leaks and keeping the repository lean—evaluated in the context of this repository's language and toolchain:
+    - **Secrets & sensitive data**: credentials, private keys, local environment configs, auth caches, or local state/database dumps that may contain sensitive data.
+    - **Large or binary blobs**: compiled binaries, archives, media, datasets, or other bulky artifacts that degrade Git performance.
+    - **Reproducible or transient artifacts**: installed dependencies, build outputs, caches, logs, and temporary files.
+    - **Machine- or user-specific files**: OS metadata and personal IDE/tool configs not meant to be shared with the team.
+  - If suspicious files are found, report each with the reason and ask the user to verify. If they choose to unstage:
+    - Run `git restore --staged <file>`.
+    - When an unstaged file represents a recurring class of artifacts (not a one-off mistake) and is not already covered by existing ignore rules, propose a generalized ignore pattern for `.gitignore` (or `.git/info/exclude` for personal/OS-only files) so Git blocks it deterministically in the future. Apply the ignore update only after explicit user confirmation, leave it unstaged (`No Auto-Stage`), and note if an already-tracked file (`M`/`R`) must be untracked separately (e.g., `git rm --cached`) for ignore rules to take effect.
+    - Restart from Step 1.
 - [ ] **Step 3: Review Content Security**
-  - Run `git diff --cached --stat` to check scope, then review the full diff excluding lock files and generated artifacts via pathspecs (e.g., `git diff --cached -- . ':!*.lock' ':!package-lock.json' ':!pnpm-lock.yaml' ':!go.sum'`).
+  - Review the full staged diff, excluding repository-relevant lock files and generated artifacts via pathspecs (e.g., `git diff --cached -- . ':!<pattern>'`).
   - Look for hardcoded secrets (API keys, passwords, tokens). If secrets are found, STOP immediately and report only the file path and line number, redacting the secret value.
 - [ ] **Step 4: Draft Commit Message**
   - Check `AGENTS.md` (if available), any repository commitlint config, and `git log --oneline -n 10` for conventions (e.g., type/scope); assume Conventional Commits as the baseline even without a commitlint config.
