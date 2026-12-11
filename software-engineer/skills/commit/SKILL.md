@@ -10,7 +10,7 @@ description: Use this skill when the user asks to commit staged changes or creat
 - **Script Resolution**: Resolve `scripts/<script>.sh` relative to this `SKILL.md`'s directory, NOT the target repository root.
 - **Scripts as Black Boxes**: NEVER read script contents under any circumstances. Rely solely on `--help` for usage, input/output format, and exit codes, and act strictly on reported output and exit status.
 - **Skipped Checks**: When a script reports a skipped check, inform the user, continue, and compensate with manual review.
-- **No Auto-Stage**: NEVER run `git add`. Only work with already staged files.
+- **No Auto-Stage**: NEVER stage files (e.g., `git add`, `git commit -a`/`--all`). Only work with already staged files.
 - **No Hook Bypass**: NEVER bypass git hooks (e.g., `--no-verify`).
 - **Isolated Subagent Review**: Pass ONLY the draft file path to `commit-message-reviewer`—NEVER conversation context or rationale. Launch a fresh instance each round (never reuse a prior one) to preserve an unbiased future-reader perspective.
 
@@ -46,6 +46,8 @@ Progress:
        - After 3 rounds without `PASS`, stop and include unresolved findings when presenting the draft.
   - Present the draft and await EXPLICIT approval. If the user requests edits, update the draft, re-run **Format & Convention Check**, and re-request approval.
 - [ ] **Step 5: Execute Commit**
-  - Run `scripts/create-commit.sh <commit-message-file>`. On success, report the commit hash; on failure (including hook failures), report the error output and STOP.
+  - Run `git commit -F <commit-message-file>` using the approved draft directly (never re-enter via `-m` or add flags like `-a`, `--amend`, `--allow-empty`, or `--no-verify`).
+  - On success, report the commit hash.
+  - If it fails due to sandbox permission restrictions (e.g., `.git/` access), retry with sandbox bypass. On any other failure (including hook failures or `index.lock` conflicts—never delete `index.lock`), report the error output and STOP.
 - [ ] **Step 6: Run Retrospective**
   - After a successful commit, invoke the `retrospective` skill.
