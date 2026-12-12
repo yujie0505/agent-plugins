@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+
+if ! command -v commitlint >/dev/null 2>&1; then
+    echo "ERROR: commitlint is not installed. Please install @commitlint/cli and ensure 'commitlint' is available in your PATH." >&2
+    exit 1
+fi
+
+exec commitlint --edit "$1"
