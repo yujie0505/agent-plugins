@@ -1,32 +1,41 @@
 ---
 name: retrospective
-description: Use this skill after completing a git commit, or when asked to conduct a retrospective, extract reusable project conventions, or update AGENTS.md.
+description: Use this skill when the user asks to conduct a retrospective or review the conversation for corrections, repeated clarifications, or unspoken preferences to capture reusable conventions for future sessions and maintain or initialize AGENTS.md. Do not use for standalone or user-specified edits to AGENTS.md, codebase or git-history audits, team sprint retrospectives, or incident post-mortems.
 ---
 
-# Retrospective Workflow
-
-## Gotchas
-
-- **Avoid Rule Bloat**: Do not convert one-off mistakes into permanent rules. Only extract recurring friction, team conventions, or explicit user preferences.
-- **Imperative & Concise Rules**: Format `AGENTS.md` additions as concise, imperative directives without filler or meta-commentary.
-- **Mandatory Approval**: NEVER update `AGENTS.md` without presenting a diff preview and securing explicit user confirmation.
+# Retrospective
 
 ## Workflow
 
 Progress:
 
-- [ ] **Step 1: Gather Context & Signals**
-  - Check for `AGENTS.md` in the project root; offer to initialize one if missing.
-  - Review conversation history (user corrections, plan shifts, failed commands) and recent git commits (`git log -n 1 -p --stat`).
-
-- [ ] **Step 2: Analyze & Extract Rules**
-  - Identify recurring friction or missing project conventions.
-  - Draft proposed additions using direct, imperative language.
-
-- [ ] **Step 3: Interactive Review**
-  - If no new rules are needed, report a concise summary of the clean run and finish.
-  - If rules are proposed, present them (Category, Observation, Proposed Update) for user feedback ([Ignore] or [Adopt / Refine]).
-
+- [ ] **Step 1: Gather Conversation Context**
+  - Read `AGENTS.md` at project root if it exists (do not offer to initialize it yet).
+  - Review the conversation for alignment gaps, repeated clarifications, user corrections, plan shifts, and unspoken expectations. Focus on the discussion.
+- [ ] **Step 2: Analyze & Draft Rules**
+  - Extract only recurring friction, alignment gaps, or unspoken rules/preferences that would otherwise need re-explaining in future sessions—never one-off mistakes or generic knowledge the agent already knows.
+  - Compare candidates against existing `AGENTS.md` entries to add, merge, update, or remove duplicate, conflicting, or stale rules.
+  - Draft rules as direct, concise, imperative directives without filler or meta-commentary.
+  - Flag candidates that appear to be personal or cross-project habits (not clearly repo-specific).
+- [ ] **Step 3: Review Proposals**
+  - If no updates are needed, report a concise clean-run summary and finish.
+  - Otherwise, present proposals using the Proposal Template below (offering to initialize `AGENTS.md` if missing) and request per-item feedback (`[Adopt]`, `[Refine]`, or `[Ignore]`).
 - [ ] **Step 4: Update AGENTS.md**
-  - Show the diff preview for approved rules.
-  - Apply changes to `AGENTS.md` only after explicit user approval.
+  - Apply directly on explicit `[Adopt]` when the previewed diff is unchanged (creating `AGENTS.md` if initializing).
+  - On `[Refine]`, or if combined edits differ from the preview, show the updated diff and wait for explicit confirmation.
+  - NEVER create or update `AGENTS.md` without an explicitly confirmed preview.
+
+## Proposal Template
+
+````markdown
+### <N>. [<Alignment Gap | Unspoken Rule | Workflow Friction | Rule Maintenance>] <Short Title>
+
+- **Action**: `Add` | `Update` | `Merge` | `Remove`
+- **Scope**: `Project` | `Personal / Cross-project`
+- **Observation**: <Brief evidence from the conversation>
+- **Diff**:
+
+  ```diff
+  <exact AGENTS.md diff, or proposed initial content if missing>
+  ```
+````
