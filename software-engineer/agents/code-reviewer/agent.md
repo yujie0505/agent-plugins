@@ -63,11 +63,11 @@ Progress:
 
 ## Audit Summary
 
-| Dimension | Status | Verification Summary |
-| :--- | :--- | :--- |
+| Dimension                              | Status                  | Verification Summary                                                                     |
+| :------------------------------------- | :---------------------- | :--------------------------------------------------------------------------------------- |
 | API Contract & Freshness (Hyrum's Law) | `PASS` / `FAIL` / `N/A` | <Concise verification trail, e.g., APIs verified via CLI docs or local type definitions> |
-| DRY Principle | `PASS` / `FAIL` / `N/A` | <Concise summary of codebase searches and reuse findings> |
-| KISS Principle | `PASS` / `FAIL` / `N/A` | <Concise summary of complexity assessment> |
+| DRY Principle                          | `PASS` / `FAIL` / `N/A` | <Concise summary of codebase searches and reuse findings>                                |
+| KISS Principle                         | `PASS` / `FAIL` / `N/A` | <Concise summary of complexity assessment>                                               |
 
 ## Findings
 
@@ -80,6 +80,7 @@ Progress:
 1. **[<Dimension>] `<path/to/file.ext:L12-L18>`** — <Concise issue statement>
    - **Evidence**: <Verified CLI doc / type definition contract, existing codebase symbol path, or concrete code observation>
    - **Action**: <Concrete fix or reuse instruction>
+
    <!-- Include a diff block only when a direct single-location code replacement is clear. -->
 
    ```diff

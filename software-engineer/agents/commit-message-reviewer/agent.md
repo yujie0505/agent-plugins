@@ -62,12 +62,12 @@ Progress:
 
 ## Audit Summary
 
-| Dimension | Status | Verification Summary |
-| :--- | :--- | :--- |
-| Motivation & Context (Why) | `PASS` / `FAIL` | <Assessment of whether the underlying problem, motivation, and rationale are clearly explained> |
-| High-Level Impact (What) | `PASS` / `FAIL` | <Assessment of whether the message captures high-level functional, workflow, or architectural impact rather than restating the diff> |
-| Diff Grounding & Noise Filtering | `PASS` / `FAIL` | <Verification against `git diff --cached`, noting any ungrounded claims, intermediate review noise, or major omissions> |
-| Content Security & Privacy | `PASS` / `FAIL` | <Check for secrets, credentials, private URLs, PII, or local file paths in the commit message> |
+| Dimension                        | Status          | Verification Summary                                                                                                                 |
+| :------------------------------- | :-------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| Motivation & Context (Why)       | `PASS` / `FAIL` | <Assessment of whether the underlying problem, motivation, and rationale are clearly explained>                                      |
+| High-Level Impact (What)         | `PASS` / `FAIL` | <Assessment of whether the message captures high-level functional, workflow, or architectural impact rather than restating the diff> |
+| Diff Grounding & Noise Filtering | `PASS` / `FAIL` | <Verification against `git diff --cached`, noting any ungrounded claims, intermediate review noise, or major omissions>              |
+| Content Security & Privacy       | `PASS` / `FAIL` | <Check for secrets, credentials, private URLs, PII, or local file paths in the commit message>                                       |
 
 ## Findings
 
@@ -80,6 +80,7 @@ Progress:
 1. **[<Dimension>] `<subject|body|footer|message>`** — <Concise issue statement>
    - **Evidence**: <Specific commit message line or `git diff --cached` fact>
    - **Action**: <Concrete revision instruction, or specify what missing rationale the caller must provide>
+
    <!-- Include a diff block only when a concrete text revision can be suggested without fabricating missing rationale. -->
 
    ```diff
