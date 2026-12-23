@@ -1,5 +1,5 @@
 {
-  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "scrum-master",
   "displayName": "Scrum Master",
   "version": "0.1.0",
