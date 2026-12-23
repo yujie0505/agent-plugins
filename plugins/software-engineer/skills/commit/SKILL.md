@@ -37,7 +37,7 @@ Progress:
 - [ ] **Step 4: Draft Commit Message**
   - Check `AGENTS.md` (if present), any repo commitlint config, and `git log --oneline -n 10` for conventions (e.g., type/scope); default to Conventional Commits.
   - Write an imperative subject describing what changed, and a body explaining why (motivation and context) without restating the diff.
-  - Save the draft in the runtime's conversation temp directory—NEVER inside the target repository.
+  - Save the draft as `commit-message-draft.txt` in the runtime's conversation temp directory (overwriting any prior draft)—NEVER inside the target repository.
   - Validate and refine the draft iteratively (up to 3 subagent review rounds):
     1. **Format & Convention Check**: Run `scripts/check-message.sh <commit-message-file>` and manually validate against Conventional Commits and repo conventions. When no repo commitlint config exists and an explicit repo convention conflicts with a default linter rule, follow the repo convention for that rule while satisfying all other checks. Revise and re-validate until checks pass.
     2. **Semantic Review**: Launch a fresh `commit-message-reviewer` with only `<commit-message-file>` and act on `Verdict` `Result`:
