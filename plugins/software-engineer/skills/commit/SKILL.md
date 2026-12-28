@@ -21,15 +21,10 @@ Progress:
 - [ ] **Step 1: Run Automated Checks**
   - Run `scripts/check-staging.sh`. On error, STOP and report the output; on a skipped check, retain the staged file list and perform a thorough manual secret review in Step 3.
 - [ ] **Step 2: Review Staged Files & Prevent Future Leaks**
-  - Run `git diff --cached --stat` alongside the status-prefixed file list from Step 1 to inspect paths, sizes, and binary markers.
-  - For non-deletion entries (exclude `D`), flag files unsuitable for Git in this repo's language/toolchain context:
-    - **Secrets & sensitive data**: credentials, private keys, local env configs, auth caches, local state/DB dumps.
-    - **Large/binary blobs**: compiled binaries, archives, media, datasets, or other bulky artifacts.
-    - **Reproducible/transient artifacts**: dependencies, build outputs, caches, logs, temp files.
-    - **Machine-/user-specific files**: OS metadata and personal IDE/tool configs.
-  - If suspicious files are found, report each with the reason and ask the user to verify. If they choose to unstage:
-    - Run `git restore --staged <file>`.
-    - For recurring artifact classes not yet ignored (not one-off mistakes), propose a generalized pattern for `.gitignore` (or `.git/info/exclude` for personal/OS files). Apply only after explicit confirmation, leave the edit unstaged (`No Auto-Stage`), and note if already-tracked files (`M`/`R`) need `git rm --cached` for the rule to take effect.
+  - Run `git diff --cached --stat` alongside Step 1's file list to inspect paths, sizes, and binaries.
+  - Flag non-deleted files unsuitable for Git in this repo (secrets, large/binary files, generated/transient artifacts, or local/OS configs), report each with its reason, and ask the user to verify.
+  - If the user chooses to unstage any files:
+    - Unstage them; for recurring unignored artifacts, propose a generalized `.gitignore` (or `.git/info/exclude` for personal/OS files) rule, apply only after confirmation, and leave it unstaged (note if tracked files need untracking).
     - Restart from Step 1.
 - [ ] **Step 3: Review Content Security**
   - Review the full staged diff, excluding lock/generated files via pathspecs (e.g., `git diff --cached -- . ':!<pattern>'`).
@@ -46,8 +41,8 @@ Progress:
        - After 3 rounds without `PASS`, stop and include unresolved findings when presenting the draft.
   - Present the draft and await EXPLICIT approval. If the user requests edits, update the draft, re-run **Format & Convention Check**, and re-request approval.
 - [ ] **Step 5: Execute Commit**
-  - Run `git commit -F <commit-message-file>` using the approved draft directly (never re-enter via `-m` or add flags like `-a`, `--amend`, `--allow-empty`, or `--no-verify`).
+  - Run `git commit -F <commit-message-file>` directly with no additional flags.
   - On success, report the commit hash.
-  - If it fails due to sandbox permission restrictions (e.g., `.git/` access), retry with sandbox bypass. On any other failure (including hook failures or `index.lock` conflicts—never delete `index.lock`), report the error output and STOP.
+  - On git or hook failures (including `index.lock` conflicts—never delete `index.lock`), report the error output and STOP (excluding runtime/sandbox permission retries).
 - [ ] **Step 6: Run Retrospective**
   - After a successful commit, invoke the `retrospective` skill.
