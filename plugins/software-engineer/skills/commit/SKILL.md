@@ -12,7 +12,7 @@ description: Use this skill when the user asks to commit staged changes or creat
 - **Skipped Checks**: When a script reports a skipped check, inform the user, continue, and compensate with manual review.
 - **No Auto-Stage**: NEVER stage files (e.g., `git add`, `git commit -a`/`--all`). Only work with already staged files.
 - **No Hook Bypass**: NEVER bypass git hooks (e.g., `--no-verify`).
-- **Isolated Subagent Review**: Pass ONLY the draft file path to `commit-message-reviewer`—NEVER conversation context or rationale. Launch a fresh instance each round (never reuse a prior one) to preserve an unbiased future-reader perspective.
+- **Isolated Subagent Review**: Pass ONLY the draft file path and the staged diff file path to `commit-message-reviewer`—NEVER conversation context or rationale. Launch a fresh instance each round (never reuse a prior one) to preserve an unbiased future-reader perspective.
 
 ## Workflow
 
@@ -29,13 +29,14 @@ Progress:
 - [ ] **Step 3: Review Content Security**
   - Review the full staged diff, excluding lock/generated files via pathspecs (e.g., `git diff --cached -- . ':!<pattern>'`).
   - Check for hardcoded secrets (API keys, passwords, tokens); if found, STOP and report only the file path and line number (redact values).
+  - Once the content security check passes, save a staged diff snapshot as `staged-diff.txt` in the runtime's conversation temp directory (overwriting any prior snapshot)—NEVER inside the target repository. Include both the full staged file summary (e.g., `git diff --cached --name-status` or `--stat`, covering all staged files including lock, generated, and binary files) and the filtered staged diff from this step.
 - [ ] **Step 4: Draft Commit Message**
   - Check `AGENTS.md` (if present), any repo commitlint config, and `git log --oneline -n 10` for conventions (e.g., type/scope); default to Conventional Commits.
   - Write an imperative subject describing what changed, and a body explaining why (motivation and context) without restating the diff.
   - Save the draft as `commit-message-draft.txt` in the runtime's conversation temp directory (overwriting any prior draft)—NEVER inside the target repository.
   - Validate and refine the draft iteratively (up to 3 subagent review rounds):
     1. **Format & Convention Check**: Run `scripts/check-message.sh <commit-message-file>` and manually validate against Conventional Commits and repo conventions. When no repo commitlint config exists and an explicit repo convention conflicts with a default linter rule, follow the repo convention for that rule while satisfying all other checks. Revise and re-validate until checks pass.
-    2. **Semantic Review**: Launch a fresh `commit-message-reviewer` with only `<commit-message-file>` and act on `Verdict` `Result`:
+    2. **Semantic Review**: Launch a fresh `commit-message-reviewer` with only `<commit-message-file>` and `<staged-diff-file>` and act on `Verdict` `Result`:
        - `PASS` (`Blocking: 0`): Exit loop.
        - `FAIL` / `NEEDS_INPUT`: For `NEEDS_INPUT`, gather the missing rationale from the codebase, diff, or conversation history—or ask the user if unavailable. Update the draft to include any rationale and resolve all `Blocking` findings, then repeat from **Format & Convention Check**.
        - After 3 rounds without `PASS`, stop and include unresolved findings when presenting the draft.
