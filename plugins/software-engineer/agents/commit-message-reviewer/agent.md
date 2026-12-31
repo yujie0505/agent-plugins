@@ -2,6 +2,8 @@
 name: commit-message-reviewer
 description: Use this agent to review a drafted git commit message against staged changes by passing two file paths (a commit message draft file and a staged diff file), ensuring it captures high-level motivation and impact while remaining free of conversational noise and sensitive data.
 model: flash
+mainAgent: false
+subagent: true
 tools:
   - find_by_name
   - grep_search
